@@ -21,19 +21,14 @@ namespace GameFrameWork
 
         public void Move(GameObject obj, GameTime gameTime)
         {
-            obj.Position = new PointF(obj.Position.X + speed, obj.Position.Y);
+            // Set horizontal velocity
+            obj.Velocity = new PointF(speed, obj.Velocity.Y);
 
+            // Check bounds
             if (obj.Position.X < leftBound)
-            {
-                obj.Position = new PointF(leftBound, obj.Position.Y);
-                speed = Math.Abs(speed); // Move right
-            }
-            else if (obj.Position.X > rightBound)
-            {
-                obj.Position = new PointF(rightBound, obj.Position.Y);
-                speed = -Math.Abs(speed); // Move left
-            }
+                speed = Math.Abs(speed); // move right
+            else if (obj.Position.X + obj.Size.Width > rightBound)
+                speed = -Math.Abs(speed); // move left
         }
     }
-
 }

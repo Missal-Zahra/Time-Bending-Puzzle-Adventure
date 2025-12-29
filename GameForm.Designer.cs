@@ -11,14 +11,7 @@
         /// Clean up any resources being used.
         /// </summary>
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
-            base.Dispose(disposing);
-        }
+        
 
         #region Windows Form Designer generated code
 
@@ -26,32 +19,10 @@
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
-        private void InitializeComponent()
-        {
-            components = new System.ComponentModel.Container();
-            gameTimer = new System.Windows.Forms.Timer(components);
-            timer1 = new System.Windows.Forms.Timer(components);
-            SuspendLayout();
-            // 
-            // timer1
-            // 
-            timer1.Enabled = true;
-            timer1.Interval = 16;
-            timer1.Tick += timer1_Tick;
-            // 
-            // GameForm
-            // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
-            AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1091, 606);
-            Name = "GameForm";
-            Text = "Game";
-            ResumeLayout(false);
-        }
+       
 
         #endregion
 
-        private System.Windows.Forms.Timer gameTimer;
-        private System.Windows.Forms.Timer timer1;
+     
     }
 }

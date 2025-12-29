@@ -47,19 +47,13 @@ namespace GameFrameWork
 
         // Draw the object. If a <see cref="Sprite"/> is set it will be drawn, otherwise a default rectangle.
         // This is an example of polymorphism and the Open/Closed Principle: new rendering options can be added in subclasses by overriding Draw.
-        public virtual void Draw(Graphics graphics)
+        public virtual void Draw(Graphics g)
         {
             if (Sprite != null)
-            {
-                graphics.DrawImage(Sprite, Bounds);
-            }
+                g.DrawImage(Sprite, Bounds);
             else
-            {
-                using (Brush brush = new SolidBrush(Color.Gray)) // Default color
-                {
-                    graphics.FillRectangle(brush, Bounds);
-                }
-            }
+                using (Brush brush = new SolidBrush(Color.Gray))
+                    g.FillRectangle(brush, Bounds);
         }
 
         // Called when this object collides with another. Default does nothing.

@@ -1,19 +1,10 @@
 ﻿using EZInput;
-using FirstDesktopApp.Properties;
 using GameFrameWork;
-
+using GameFrameWork.Entities;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
-using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Drawing;
 
 
 namespace GameFrameWork
@@ -24,143 +15,95 @@ namespace GameFrameWork
         private PhysicsSystem physics = new PhysicsSystem();
         private CollisionSystem collisions = new CollisionSystem();
         private TimeAgent player;
-
-        private System.Windows.Forms.Timer timer; // ✅ WinForms Timer
+        private System.Windows.Forms.Timer gameTimer;
 
         public GameForm()
         {
-            InitializeComponent();
-            this.DoubleBuffered = true;
-            this.Width = 1024;
-            this.Height = 600;
-            this.Text = "Time-Bending Puzzle Adventure";
+            DoubleBuffered = true;
+            Width = 1024; Height = 600; Text = "Time Game";
 
             CreateLevel();
 
-            // ✅ Timer setup
-            timer = new System.Windows.Forms.Timer();
-            timer.Interval = 16; // ~60 FPS
-            timer.Tick += timer1_Tick;
-            timer.Start();
+            gameTimer = new System.Windows.Forms.Timer();
+            gameTimer.Interval = 16;
+            gameTimer.Tick += GameLoop;
+            gameTimer.Start();
         }
 
         private void CreateLevel()
         {
             game.Objects.Clear();
-
-            // 🔹 Player
             player = new TimeAgent
             {
-                Position = new PointF(100, 300),
-                Size = new SizeF(70, 70),
-                Movement = new KeyboardMovement(),
-                HasPhysics = true
+                Position = new PointF(100, 200),
+                Size = new SizeF(40, 40),
+                HasPhysics = true,
+                Movement = new KeyboardMovement()
             };
             game.AddObject(player);
 
-            // 🔹 Enemy
-            game.AddObject(new GameEnemy(new PatrolMovement(400, 700))
+            // Ground
+            game.AddObject(new GameObject
             {
-                Position = new PointF(500, 300),
-                Size = new SizeF(50, 50)
+                Position = new PointF(0, 350),
+                Size = new SizeF(1200, 40),
+                IsRigidBody = true
             });
 
-            // 🔹 Platforms
-            game.AddObject(new Platform(0, 400, 400, 20));
-            game.AddObject(new Platform(450, 300, 300, 20));
-            game.AddObject(new Platform(800, 350, 200, 20));
+            // Enemy
+            game.AddObject(new Enemy
+            {
+                Position = new PointF(500, 310),
+                Size = new SizeF(50, 50),
+                HasPhysics = false,
+                IsRigidBody = true
+            });
 
-            // 🔹 Gems
-            game.AddObject(new Gem(200, 350));
-            game.AddObject(new Gem(500, 250));
-            game.AddObject(new Gem(850, 300));
-
-            // 🔹 Spikes
-            game.AddObject(new Spike(350, 380, 50, 20));
-            game.AddObject(new Spike(750, 330, 50, 20));
+            // Gem
+            game.AddObject(new Gem(600, 300));
         }
 
-        private void timer1_Tick(object sender, EventArgs e)
+        private void GameLoop(object sender, EventArgs e)
         {
-            // 🔹 Time powers slow-motion
-            if (Keyboard.IsKeyPressed(Key.Z) && player.TimeEnergy > 0)
-            {
-                physics.Gravity = 0.1f;
-                player.TimeEnergy -= 1; // reduce energy
-            }
-            else
-            {
-                physics.Gravity = 0.5f;
-                if (player.TimeEnergy < 100)
-                    player.TimeEnergy += 0.5f; // recharge
-            }
+            player.IsOnGround = false;
+            HandlePlayerInput();
 
-            // 🔹 Update game objects
+            if (Keyboard.IsKeyPressed(Key.Z) && player.TimeEnergy > 0) { physics.Gravity = 0.1f; player.TimeEnergy -= 0.5f; }
+            else { physics.Gravity = 0.5f; if (player.TimeEnergy < 100) player.TimeEnergy += 0.2f; }
+
             game.Update(new GameTime());
-
-            // 🔹 Apply physics
             physics.Apply(game.Objects.ToList());
-
-            // 🔹 Check collisions
             collisions.Check(game.Objects.ToList());
-
-            // 🔹 Cleanup inactive objects
             game.Cleanup();
 
-            // 🔹 Redraw
             Invalidate();
         }
 
+        private void HandlePlayerInput()
+        {
+            float speed = 5f;
+            player.Velocity = new PointF(0, player.Velocity.Y);
+            if (Keyboard.IsKeyPressed(Key.LeftArrow)) player.Velocity = new PointF(-speed, player.Velocity.Y);
+            if (Keyboard.IsKeyPressed(Key.RightArrow)) player.Velocity = new PointF(speed, player.Velocity.Y);
+            if (Keyboard.IsKeyPressed(Key.UpArrow) && player.IsOnGround) player.Velocity = new PointF(player.Velocity.X, -10);
+        }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            // Health
-            g.FillRectangle(Brushes.DarkRed, 20, 20, 200, 18);
-            g.FillRectangle(Brushes.LimeGreen, 20, 20, Math.Max(0, player.Health) * 2, 18);
-
-            // Time Energy
-            g.FillRectangle(Brushes.DarkGray, 20, 45, 200, 12);
-            g.FillRectangle(Brushes.Cyan, 20, 45, player.TimeEnergy * 2, 12);
-
-            // Score
-            g.DrawString($"Score: {player.Score}", new Font("Segoe UI", 11), Brushes.White, 20, 65);
-
-            // 🔹 Background (premium)
-            g.Clear(Color.FromArgb(18, 18, 30));
-
-            // 🔹 Grid (optional)
-            using (Pen p = new Pen(Color.FromArgb(30, 255, 255, 255)))
-            {
-                for (int x = 0; x < Width; x += 60)
-                    g.DrawLine(p, x, 0, x, Height);
-                for (int y = 0; y < Height; y += 60)
-                    g.DrawLine(p, 0, y, Width, y);
-            }
-
-            // 🔹 Draw all objects
+            g.Clear(Color.Black);
             game.Draw(g);
 
-            // 🔹 Health Bar
-            g.FillRectangle(Brushes.DarkRed, 20, 20, 200, 18);
-            g.FillRectangle(Brushes.LimeGreen, 20, 20, Math.Max(0, player.Health) * 2, 18);
+            g.FillRectangle(Brushes.DarkGray, 20, 20, 200, 10);
+            g.FillRectangle(Brushes.Cyan, 20, 20, player.TimeEnergy * 2, 10);
 
-            // 🔹 Time Energy Bar
-            g.FillRectangle(Brushes.DarkGray, 20, 45, 200, 12);
-            g.FillRectangle(Brushes.Cyan, 20, 45, player.TimeEnergy * 2, 12);
+            g.FillRectangle(Brushes.DarkRed, 20, 40, 200, 10);
+            g.FillRectangle(Brushes.LimeGreen, 20, 40, player.Health * 2, 10);
 
-            // 🔹 Score
-            g.DrawString($"Score: {player.Score}", new Font("Segoe UI", 11), Brushes.White, 20, 65);
-            if (Keyboard.IsKeyPressed(Key.Z) && player.TimeEnergy > 0)
-                g.FillRectangle(new SolidBrush(Color.FromArgb(50, 0, 150, 255)), 0, 0, Width, Height); // blue tint
-
+            g.DrawString($"Score: {player.Score}", new Font("Segoe UI", 12), Brushes.White, 20, 60);
         }
     }
 }
-
-
-
-
 
 
 

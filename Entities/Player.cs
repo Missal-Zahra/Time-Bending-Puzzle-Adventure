@@ -6,6 +6,7 @@ namespace GameFrameWork
         // Movement strategy: demonstrates composition over inheritance.
         // Different movement behaviors can be injected (KeyboardMovement, PatrolMovement, etc.).
         public IMovement? Movement { get; set; }
+        public bool IsOnGround { get; set; } = false;
         bool IsSlowTimeActive;
         // Domain state
         public int Health { get; set; } = 100;
@@ -21,10 +22,10 @@ namespace GameFrameWork
 
         /// Draw uses base implementation; override if player needs custom visuals.
 
-        public override void Draw(Graphics g)
-        {
-            base.Draw(g);
-        }
+        //public override void Draw(Graphics g)
+        //{
+        //    base.Draw(g);
+        //}
 
         /// Collision reaction for the player. Demonstrates single responsibility: domain reaction is handled here.
         public override void OnCollision(GameObject other)

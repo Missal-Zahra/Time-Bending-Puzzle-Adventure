@@ -1,53 +1,46 @@
 ﻿using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+
 namespace GameFrameWork
 {
-    // 🔹 Collision System
     public class CollisionSystem
     {
         public void Check(List<GameObject> objects)
         {
             var collidables = objects.OfType<ICollidable>().ToList();
 
-            for (int i = 0; i < collidables.Count; i++)
+            foreach (var a in collidables)
             {
-                for (int j = i + 1; j < collidables.Count; j++)
+                foreach (var b in collidables)
                 {
-                    if (collidables[i].Bounds.IntersectsWith(collidables[j].Bounds))
-                    {
-                        var a = (GameObject)collidables[i];
-                        var b = (GameObject)collidables[j];
+                    if (a == b) continue;
 
-                        // 🔹 Simple overlap resolution
-                        var overlap = RectangleF.Intersect(a.Bounds, b.Bounds);
-                        if (overlap.Width > 0 && overlap.Height > 0)
+                    if (a.Bounds.IntersectsWith(b.Bounds))
+                    {
+                        // Vertical collision
+                        if (a.IsRigidBody && b is Player playerB)
                         {
-                            if (a.IsRigidBody && !b.IsRigidBody)
-                            {
-                                // push b
-                                if (overlap.Width < overlap.Height)
-                                    b.Position = new PointF(b.Position.X + overlap.Width, b.Position.Y);
-                                else
-                                    b.Position = new PointF(b.Position.X, b.Position.Y + overlap.Height);
-                                b.Velocity = PointF.Empty;
-                            }
-                            else if (b.IsRigidBody && !a.IsRigidBody)
-                            {
-                                if (overlap.Width < overlap.Height)
-                                    a.Position = new PointF(a.Position.X + overlap.Width, a.Position.Y);
-                                else
-                                    a.Position = new PointF(a.Position.X, a.Position.Y + overlap.Height);
-                                a.Velocity = PointF.Empty;
-                            }
+                            playerB.Position = new PointF(playerB.Position.X, a.Position.Y - playerB.Size.Height);
+                            playerB.Velocity = new PointF(playerB.Velocity.X, 0);
+                            playerB.IsOnGround = true;
                         }
 
-                        // 🔹 Notify objects about collision
-                        collidables[i].OnCollision((GameObject)collidables[j]);
-                        collidables[j].OnCollision((GameObject)collidables[i]);
+                        if (b.IsRigidBody && a is Player playerA)
+                        {
+                            playerA.Position = new PointF(playerA.Position.X, b.Position.Y - playerA.Size.Height);
+                            playerA.Velocity = new PointF(playerA.Velocity.X, 0);
+                            playerA.IsOnGround = true;
+                        }
+
+                        a.OnCollision((GameObject)b);
+                        b.OnCollision((GameObject)a);
                     }
                 }
             }
         }
     }
 }
+
+
+
