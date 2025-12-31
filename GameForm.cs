@@ -16,6 +16,8 @@ namespace GameFrameWork
         private CollisionSystem collisions = new CollisionSystem();
         private TimeAgent player;
         private System.Windows.Forms.Timer gameTimer;
+        private Camera camera = new Camera();
+
 
         public GameForm()
         {
@@ -51,20 +53,25 @@ namespace GameFrameWork
             });
 
             // Enemy
-            game.AddObject(new Enemy
-            {
-                Position = new PointF(500, 310),
-                Size = new SizeF(50, 50),
-                HasPhysics = false,
-                IsRigidBody = true
-            });
+            game.AddObject(
+         new GameEnemy(
+             new PatrolMovement(400, 700) // 👈 YAHI LINE
+         )
+         {
+             Position = new PointF(500, 310),
+             Size = new SizeF(50, 50),
+             HasPhysics = false,
+             IsRigidBody = true
+         }
+     );
 
             // Gem
             game.AddObject(new Gem(600, 300));
         }
 
         private void GameLoop(object sender, EventArgs e)
-        {
+        { 
+
             player.IsOnGround = false;
             HandlePlayerInput();
 
@@ -74,6 +81,8 @@ namespace GameFrameWork
             game.Update(new GameTime());
             physics.Apply(game.Objects.ToList());
             collisions.Check(game.Objects.ToList());
+            camera.Follow(player, Width);
+
             game.Cleanup();
 
             Invalidate();
@@ -82,7 +91,10 @@ namespace GameFrameWork
         private void HandlePlayerInput()
         {
             float speed = 5f;
-            player.Velocity = new PointF(0, player.Velocity.Y);
+            if (Keyboard.IsKeyPressed(Key.UpArrow) && player.IsOnGround)
+            {
+                player.Velocity = new PointF(player.Velocity.X, -12);
+            }
             if (Keyboard.IsKeyPressed(Key.LeftArrow)) player.Velocity = new PointF(-speed, player.Velocity.Y);
             if (Keyboard.IsKeyPressed(Key.RightArrow)) player.Velocity = new PointF(speed, player.Velocity.Y);
             if (Keyboard.IsKeyPressed(Key.UpArrow) && player.IsOnGround) player.Velocity = new PointF(player.Velocity.X, -10);
@@ -92,7 +104,17 @@ namespace GameFrameWork
         {
             Graphics g = e.Graphics;
             g.Clear(Color.Black);
-            game.Draw(g);
+            foreach (var obj in game.Objects)
+            {
+                var drawPos = camera.Apply(obj.Position);
+                g.FillRectangle(
+                    Brushes.Gray,
+                    drawPos.X,
+                    drawPos.Y,
+                    obj.Size.Width,
+                    obj.Size.Height
+                );
+            }
 
             g.FillRectangle(Brushes.DarkGray, 20, 20, 200, 10);
             g.FillRectangle(Brushes.Cyan, 20, 20, player.TimeEnergy * 2, 10);

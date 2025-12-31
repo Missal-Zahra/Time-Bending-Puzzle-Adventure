@@ -6,8 +6,9 @@ namespace GameFrameWork
         // Movement strategy: demonstrates composition over inheritance.
         // Different movement behaviors can be injected (KeyboardMovement, PatrolMovement, etc.).
         public IMovement? Movement { get; set; }
-        public bool IsOnGround { get; set; } = false;
+        public bool IsOnGround { get; set; } 
         bool IsSlowTimeActive;
+
         // Domain state
         public int Health { get; set; } = 100;
         public int Score { get; set; } = 0;
