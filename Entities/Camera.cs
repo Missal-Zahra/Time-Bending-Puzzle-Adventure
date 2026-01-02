@@ -8,16 +8,13 @@ namespace GameFrameWork
 
         public void Follow(GameObject target, int screenWidth)
         {
-            // player ko screen ke center me rakhna
             OffsetX = target.Position.X - screenWidth / 2;
+            if (OffsetX < 0) OffsetX = 0;
         }
 
         public PointF Apply(PointF worldPosition)
         {
-            return new PointF(
-                worldPosition.X - OffsetX,
-                worldPosition.Y
-            );
+            return new PointF(worldPosition.X - OffsetX, worldPosition.Y);
         }
     }
 }

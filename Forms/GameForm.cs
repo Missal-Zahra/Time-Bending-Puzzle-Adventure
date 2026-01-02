@@ -1,11 +1,10 @@
 ﻿using EZInput;
-using GameFrameWork;
 using GameFrameWork.Entities;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-
 
 namespace GameFrameWork
 {
@@ -14,20 +13,26 @@ namespace GameFrameWork
         private Game game = new Game();
         private PhysicsSystem physics = new PhysicsSystem();
         private CollisionSystem collisions = new CollisionSystem();
-        private TimeAgent player;
+        private TimeAgent player = null!;
         private System.Windows.Forms.Timer gameTimer;
         private Camera camera = new Camera();
-
+        private Image? background;
 
         public GameForm()
         {
             DoubleBuffered = true;
-            Width = 1024; Height = 600; Text = "Time Game";
+            Width = 1024;
+            Height = 600;
+            Text = "Time-Bending Adventure";
+
+            string bgPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets/background.png");
+            if (System.IO.File.Exists(bgPath))
+                background = Image.FromFile(bgPath);
 
             CreateLevel();
 
             gameTimer = new System.Windows.Forms.Timer();
-            gameTimer.Interval = 16;
+            gameTimer.Interval = 16; // ~60 FPS
             gameTimer.Tick += GameLoop;
             gameTimer.Start();
         }
@@ -35,87 +40,105 @@ namespace GameFrameWork
         private void CreateLevel()
         {
             game.Objects.Clear();
+
+            // Player
             player = new TimeAgent
             {
                 Position = new PointF(100, 200),
-                Size = new SizeF(40, 40),
+                Size = new SizeF(48, 48),
                 HasPhysics = true,
-                Movement = new KeyboardMovement()
+                Movement = new KeyboardMovement(),
+                Sprite = Image.FromFile(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets/player.png")),
+                Health = 100,
+                Score = 0
             };
             game.AddObject(player);
 
-            // Ground
-            game.AddObject(new GameObject
-            {
-                Position = new PointF(0, 350),
-                Size = new SizeF(1200, 40),
-                IsRigidBody = true
-            });
+            // Platforms / Ground
+            game.AddObject(new GameObject { Position = new PointF(0, 350), Size = new SizeF(1200, 40), IsRigidBody = true });
+            game.AddObject(new GameObject { Position = new PointF(300, 250), Size = new SizeF(200, 20), IsRigidBody = true });
+            game.AddObject(new GameObject { Position = new PointF(600, 180), Size = new SizeF(150, 20), IsRigidBody = true });
+            game.AddObject(new GameObject { Position = new PointF(850, 300), Size = new SizeF(200, 20), IsRigidBody = true });
 
             // Enemy
-            game.AddObject(
-         new GameEnemy(
-             new PatrolMovement(400, 700) // 👈 YAHI LINE
-         )
-         {
-             Position = new PointF(500, 310),
-             Size = new SizeF(50, 50),
-             HasPhysics = false,
-             IsRigidBody = true
-         }
-     );
+            game.AddObject(new GameEnemy(new PatrolMovement(400, 700))
+            {
+                Position = new PointF(500, 310),
+                Size = new SizeF(48, 48),
+                IsRigidBody = true,
+                Sprite = Image.FromFile(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets/enemy.png"))
+            });
 
             // Gem
-            game.AddObject(new Gem(600, 300));
+            game.AddObject(new Gem(620, 150));
         }
 
-        private void GameLoop(object sender, EventArgs e)
-        { 
-
+        private void GameLoop(object? sender, EventArgs e)
+        {
             player.IsOnGround = false;
             HandlePlayerInput();
 
-            if (Keyboard.IsKeyPressed(Key.Z) && player.TimeEnergy > 0) { physics.Gravity = 0.1f; player.TimeEnergy -= 0.5f; }
-            else { physics.Gravity = 0.5f; if (player.TimeEnergy < 100) player.TimeEnergy += 0.2f; }
+            // Slow-motion key
+            if (Keyboard.IsKeyPressed(Key.Z) && player.TimeEnergy > 0)
+            {
+                physics.Gravity = 0.1f;
+                player.TimeEnergy -= 0.5f;
+            }
+            else
+            {
+                physics.Gravity = 0.5f;
+                if (player.TimeEnergy < 100)
+                    player.TimeEnergy += 0.2f;
+            }
 
             game.Update(new GameTime());
             physics.Apply(game.Objects.ToList());
             collisions.Check(game.Objects.ToList());
             camera.Follow(player, Width);
 
-            game.Cleanup();
+            if (player.Health <= 0)
+            {
+                gameTimer.Stop();
+                MessageBox.Show("Game Over 😭");
+            }
 
+            game.Cleanup();
             Invalidate();
         }
 
         private void HandlePlayerInput()
         {
             float speed = 5f;
-            if (Keyboard.IsKeyPressed(Key.UpArrow) && player.IsOnGround)
-            {
-                player.Velocity = new PointF(player.Velocity.X, -12);
-            }
+            player.Velocity = new PointF(0, player.Velocity.Y);
+
             if (Keyboard.IsKeyPressed(Key.LeftArrow)) player.Velocity = new PointF(-speed, player.Velocity.Y);
             if (Keyboard.IsKeyPressed(Key.RightArrow)) player.Velocity = new PointF(speed, player.Velocity.Y);
-            if (Keyboard.IsKeyPressed(Key.UpArrow) && player.IsOnGround) player.Velocity = new PointF(player.Velocity.X, -10);
+
+            if (Keyboard.IsKeyPressed(Key.UpArrow) && player.IsOnGround)
+            {
+                player.Velocity = new PointF(player.Velocity.X, -10);
+                player.IsOnGround = false;
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             g.Clear(Color.Black);
+
+            if (background != null)
+                g.DrawImage(background, 0, 0, Width, Height);
+
             foreach (var obj in game.Objects)
             {
                 var drawPos = camera.Apply(obj.Position);
-                g.FillRectangle(
-                    Brushes.Gray,
-                    drawPos.X,
-                    drawPos.Y,
-                    obj.Size.Width,
-                    obj.Size.Height
-                );
+                if (obj.Sprite != null)
+                    g.DrawImage(obj.Sprite, drawPos.X, drawPos.Y, obj.Size.Width, obj.Size.Height);
+                else
+                    g.FillRectangle(Brushes.Gray, drawPos.X, drawPos.Y, obj.Size.Width, obj.Size.Height);
             }
 
+            // UI
             g.FillRectangle(Brushes.DarkGray, 20, 20, 200, 10);
             g.FillRectangle(Brushes.Cyan, 20, 20, player.TimeEnergy * 2, 10);
 
@@ -126,6 +149,7 @@ namespace GameFrameWork
         }
     }
 }
+
 
 
 

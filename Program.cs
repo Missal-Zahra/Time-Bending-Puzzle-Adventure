@@ -1,4 +1,5 @@
-using GameFrameWork;
+using System;
+using System.Windows.Forms;
 
 namespace GameFrameWork
 {
@@ -9,7 +10,8 @@ namespace GameFrameWork
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new GameForm());
+            Application.Run(new MenuForm());
         }
     }
 }
+

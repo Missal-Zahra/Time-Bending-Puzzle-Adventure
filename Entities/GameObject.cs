@@ -13,6 +13,7 @@ namespace GameFrameWork
         // Used to compute the bounding box for collision detection (single responsibility: size responsibility)
         public SizeF Size { get; set; }
 
+
         // Velocity of the object (speed and direction)
         // Part of the IMovable contract and used by physics systems to update positions
         public PointF Velocity { get; set; } = PointF.Empty;
@@ -50,10 +51,9 @@ namespace GameFrameWork
         public virtual void Draw(Graphics g)
         {
             if (Sprite != null)
-                g.DrawImage(Sprite, Bounds);
+                g.DrawImage(Sprite, Position.X, Position.Y, Size.Width, Size.Height);
             else
-                using (Brush brush = new SolidBrush(Color.Gray))
-                    g.FillRectangle(brush, Bounds);
+                g.FillRectangle(Brushes.Gray, Position.X, Position.Y, Size.Width, Size.Height);
         }
 
         // Called when this object collides with another. Default does nothing.
