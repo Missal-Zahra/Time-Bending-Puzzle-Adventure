@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using GameFrameWork.Entities;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using GameFrameWork.Entities;
+using System.Media;
 
 namespace GameFrameWork
 {
@@ -9,6 +10,7 @@ namespace GameFrameWork
     {
         public void Check(List<GameObject> objects)
         {
+
             var collidables = objects.Where(o => o.IsActive).ToList();
 
             for (int i = 0; i < collidables.Count; i++)
@@ -42,33 +44,55 @@ namespace GameFrameWork
 
         private void ResolveGround(TimeAgent player, GameObject ground, RectangleF overlap)
         {
-            if (overlap.Height > 0 && player.Velocity.Y >= 0)
+            if (player.Velocity.Y >= 0 && overlap.Height < overlap.Width)
             {
-                player.Position = new PointF(player.Position.X, ground.Position.Y - player.Size.Height);
+                player.Position = new PointF(
+                    player.Position.X,
+                    ground.Position.Y - player.Size.Height
+                );
+
                 player.Velocity = new PointF(player.Velocity.X, 0);
                 player.IsOnGround = true;
             }
         }
 
-        private void ResolvePlayerEnemy(TimeAgent player, Enemy enemy, RectangleF overlap)
+
+        SoundPlayer hitSound = new SoundPlayer(
+     Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets/hit.wav")
+ );
+
+
+       private void ResolvePlayerEnemy(TimeAgent player, Enemy enemy, RectangleF overlap)
+{
+    if (!enemy.IsActive) return;
+
+    float playerBottom = player.Position.Y + player.Size.Height;
+    float enemyTop = enemy.Position.Y;
+
+    // Player jumps ON enemy
+    if (player.Velocity.Y > 0 && playerBottom <= enemyTop + 10)
+    {
+        enemy.IsActive = false;
+        player.Score += 10;
+        player.Velocity = new PointF(player.Velocity.X, -8);
+    }
+    else
+    {
+        if (!enemy.HasHitPlayer)   // ✅ SOUND ONLY ONCE
         {
-            if (!enemy.IsActive) return;
-
-            float playerBottom = player.Position.Y + player.Size.Height;
-            float enemyTop = enemy.Position.Y;
-
-            if (player.Velocity.Y > 0 && playerBottom <= enemyTop + 10)
-            {
-                enemy.IsActive = false;
-                player.Score += 10;
-                player.Velocity = new PointF(player.Velocity.X, -8);
-            }
-            else
-            {
-                player.Health -= 10;
-                player.Velocity = new PointF(player.Position.X < enemy.Position.X ? -5 : 5, -5);
-            }
+            hitSound.Play();
+            enemy.HasHitPlayer = true;
         }
+
+        player.Health -= 5;
+        player.Velocity = new PointF(
+            player.Position.X < enemy.Position.X ? -5 : 5,
+            -5
+        );
+    }
+}
+
+
     }
 }
 

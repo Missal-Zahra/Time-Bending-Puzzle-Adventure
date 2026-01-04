@@ -4,19 +4,26 @@ namespace GameFrameWork
 {
     public class Enemy : GameObject
     {
-        public IMovement? Movement { get; set; } = null;
+        public bool HasHitPlayer = false;
+
+
+
         public int DeathTimer = 20;
+
+        public IMovement Movement { get; set; }
 
         public override void Update(GameTime gameTime)
         {
-            if (IsActive)
-                Movement?.Move(this, gameTime);
-            else
+            if (Movement != null)
+                Movement.Move(this, gameTime);
+
+            if (!IsActive)
             {
                 DeathTimer--;
                 if (DeathTimer <= 0)
                     IsActive = false;
             }
+
 
             base.Update(gameTime);
         }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using GameFrameWork.Entities;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 
@@ -12,6 +13,7 @@ namespace GameFrameWork
         // Size of the object (width and height)
         // Used to compute the bounding box for collision detection (single responsibility: size responsibility)
         public SizeF Size { get; set; }
+        public AnimationComponent? Animation;
 
 
         // Velocity of the object (speed and direction)
@@ -34,20 +36,13 @@ namespace GameFrameWork
         // Optional sprite for rendering
         public Image? Sprite { get; set; } = null;
 
-        // Bounds of the object for collision detection
-        // Exposed as a computed property rather than stored state (keeps consistency)
         public RectangleF Bounds => new RectangleF(Position, Size);
 
-        // Default update advances position by velocity.
-        // Derived classes should call unless they fully replace movement behavior.
-        // Demonstrates polymorphism and the Template Method pattern: derived types customize behavior.
         public virtual void Update(GameTime gameTime)
         {
             Position = new PointF(Position.X + Velocity.X, Position.Y + Velocity.Y);
         }
 
-        // Draw the object. If a <see cref="Sprite"/> is set it will be drawn, otherwise a default rectangle.
-        // This is an example of polymorphism and the Open/Closed Principle: new rendering options can be added in subclasses by overriding Draw.
         public virtual void Draw(Graphics g)
         {
             if (Sprite != null)

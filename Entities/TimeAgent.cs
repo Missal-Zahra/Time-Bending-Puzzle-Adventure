@@ -11,11 +11,13 @@ namespace GameFrameWork.Entities
         public int Health { get; set; } = 100;
         public int Score { get; set; } = 0;
 
+
+
+
         private Queue<PointF> positionHistory = new Queue<PointF>();
         private int maxHistory = 5;
         public bool IsRewinding { get; private set; } = false;
 
-        public IMovement? Movement { get; set; } = null;
 
         public override void Update(GameTime gameTime)
         {
@@ -38,7 +40,6 @@ namespace GameFrameWork.Entities
                 IsRewinding = false;
             }
 
-            Movement?.Move(this, gameTime);
             base.Update(gameTime);
         }
     }
