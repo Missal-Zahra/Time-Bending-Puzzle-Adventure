@@ -6,42 +6,21 @@ namespace GameFrameWork.Entities
 {
     public class TimeAgent : GameObject
     {
-        public float TimeEnergy { get; set; } = 100;
+
+        public int JumpsRemaining { get; set; } = 2;
+        public int MaxJumps { get; set; } = 2;
         public bool IsOnGround { get; set; } = false;
         public int Health { get; set; } = 100;
         public int Score { get; set; } = 0;
 
-
-
-
-        private Queue<PointF> positionHistory = new Queue<PointF>();
-        private int maxHistory = 5;
-        public bool IsRewinding { get; private set; } = false;
-
+        // Kinetic Feel Properties
+        public int CoyoteCounter { get; set; } = 0;
+        public int JumpBufferCounter { get; set; } = 0;
+        public bool WasOnGround { get; set; } = false;
 
         public override void Update(GameTime gameTime)
         {
-            if (!IsRewinding)
-            {
-                positionHistory.Enqueue(Position);
-                if (positionHistory.Count > maxHistory)
-                    positionHistory.Dequeue();
-            }
-
-            // Rewind
-            if (Keyboard.IsKeyPressed(Key.T) && TimeEnergy > 0 && positionHistory.Count > 0)
-            {
-                IsRewinding = true;
-                Position = positionHistory.Dequeue();
-                TimeEnergy -= 0.7f;
-            }
-            else
-            {
-                IsRewinding = false;
-            }
-
             base.Update(gameTime);
         }
     }
 }
-

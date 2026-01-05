@@ -23,6 +23,10 @@ namespace GameFrameWork
         {
             foreach (var obj in objects.Where(o => o.IsActive))
             {
+                // TIME STOP: Only update player or immune objects when time is stopped
+                if (GameFrameWork.Core.AbilitySettings.IsTimeStopped && !(obj is GameFrameWork.Entities.TimeAgent) && !obj.IsTimeImmune)
+                    continue;
+
                 obj.Update(gameTime);
             }
         }

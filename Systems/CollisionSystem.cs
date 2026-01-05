@@ -10,36 +10,52 @@ namespace GameFrameWork
     {
         public void Check(List<GameObject> objects)
         {
-
-            var collidables = objects.Where(o => o.IsActive).ToList();
-
-            for (int i = 0; i < collidables.Count; i++)
+            for (int i = 0; i < objects.Count; i++)
             {
-                for (int j = i + 1; j < collidables.Count; j++)
+                var a = objects[i];
+                if (!a.IsActive) continue;
+
+                for (int j = i + 1; j < objects.Count; j++)
                 {
-                    var a = collidables[i];
-                    var b = collidables[j];
-
-                    if (!a.Bounds.IntersectsWith(b.Bounds)) continue;
-
-                    RectangleF overlap = RectangleF.Intersect(a.Bounds, b.Bounds);
-
-                    // Player ↔ Ground
-                    if (a is TimeAgent player && b.IsRigidBody)
-                        ResolveGround(player, b, overlap);
-                    if (b is TimeAgent player2 && a.IsRigidBody)
-                        ResolveGround(player2, a, overlap);
-
-                    // Player ↔ Enemy
-                    if (a is TimeAgent p && b is Enemy e)
-                        ResolvePlayerEnemy(p, e, overlap);
-                    if (b is TimeAgent p2 && a is Enemy e2)
-                        ResolvePlayerEnemy(p2, e2, overlap);
-
-                    a.OnCollision(b);
-                    b.OnCollision(a);
+                    var b = objects[j];
+                    if (!b.IsActive) continue;
+                    
+                    ProcessPair(a, b);
                 }
             }
+        }
+
+        public void CheckSingleAgainstAll(GameObject obj, List<GameObject> sceneObjects)
+        {
+            if (!obj.IsActive) return;
+
+            foreach (var other in sceneObjects)
+            {
+                if (obj == other || !other.IsActive) continue;
+                ProcessPair(obj, other);
+            }
+        }
+
+        private void ProcessPair(GameObject a, GameObject b)
+        {
+            if (!a.Bounds.IntersectsWith(b.Bounds)) return;
+
+            RectangleF overlap = RectangleF.Intersect(a.Bounds, b.Bounds);
+
+            // Player ↔ Ground
+            if (a is TimeAgent player && b.IsRigidBody)
+                ResolveGround(player, b, overlap);
+            else if (b is TimeAgent player2 && a.IsRigidBody)
+                ResolveGround(player2, a, overlap);
+
+            // Player ↔ Enemy
+            else if (a is TimeAgent p && b is Enemy e)
+                ResolvePlayerEnemy(p, e, overlap);
+            else if (b is TimeAgent p2 && a is Enemy e2)
+                ResolvePlayerEnemy(p2, e2, overlap);
+
+            a.OnCollision(b);
+            b.OnCollision(a);
         }
 
         private void ResolveGround(TimeAgent player, GameObject ground, RectangleF overlap)
@@ -53,13 +69,12 @@ namespace GameFrameWork
 
                 player.Velocity = new PointF(player.Velocity.X, 0);
                 player.IsOnGround = true;
+                player.JumpsRemaining = player.MaxJumps;
             }
         }
 
 
-        SoundPlayer hitSound = new SoundPlayer(
-     Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets/hit.wav")
- );
+
 
 
        private void ResolvePlayerEnemy(TimeAgent player, Enemy enemy, RectangleF overlap)
@@ -80,7 +95,7 @@ namespace GameFrameWork
     {
         if (!enemy.HasHitPlayer)   // ✅ SOUND ONLY ONCE
         {
-            hitSound.Play();
+            SoundManager.PlayHit();
             enemy.HasHitPlayer = true;
         }
 

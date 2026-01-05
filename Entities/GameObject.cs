@@ -32,6 +32,7 @@ namespace GameFrameWork
         // Mark this object as a rigid body. When a rigid body collides, it should stop
         // (velocity will be cleared and physics disabled to prevent gravity from moving it).
         public bool IsRigidBody { get; set; } = false;
+        public bool IsTimeImmune { get; set; } = false;
 
         // Optional sprite for rendering
         public Image? Sprite { get; set; } = null;
@@ -40,7 +41,11 @@ namespace GameFrameWork
 
         public virtual void Update(GameTime gameTime)
         {
-            Position = new PointF(Position.X + Velocity.X, Position.Y + Velocity.Y);
+            Animation?.Update();
+            if (!HasPhysics)
+            {
+                Position = new PointF(Position.X + Velocity.X, Position.Y + Velocity.Y);
+            }
         }
 
         public virtual void Draw(Graphics g)

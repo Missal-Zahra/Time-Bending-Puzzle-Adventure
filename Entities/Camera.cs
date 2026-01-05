@@ -9,9 +9,11 @@ namespace GameFrameWork
 
         public void Follow(GameObject target, int screenWidth)
         {
-             // Direct assignment like original
-             OffsetX = target.Position.X - screenWidth / 3;
-             if (OffsetX < 0) OffsetX = 0;
+             // Smooth Lerp for fluid movement
+             float targetX = target.Position.X - screenWidth / 3;
+             if (targetX < 0) targetX = 0;
+             
+             OffsetX += (targetX - OffsetX) * 0.1f;
         }
 
         public PointF Apply(PointF worldPosition)

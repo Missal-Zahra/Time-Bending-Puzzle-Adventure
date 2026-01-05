@@ -4,25 +4,32 @@ namespace GameFrameWork
 {
     public class BackgroundLayer
     {
-        public Image Image { get; set; }
-        public float ScrollSpeed { get; set; } = 0.5f;
-        public float XOffset { get; set; } = 0;
-
-        public void Update(float playerSpeed)
-        {
-            XOffset -= playerSpeed * ScrollSpeed;
-
-            if (XOffset <= -Image.Width)
-                XOffset += Image.Width;
+        private Image? image;
+        private TextureBrush? brush;
+        public Image Image 
+        { 
+            get => image!; 
+            set 
+            { 
+                 image = value; 
+                 if (image != null)
+                 {
+                     brush = new TextureBrush(image);
+                     brush.WrapMode = System.Drawing.Drawing2D.WrapMode.Tile;
+                 }
+            } 
         }
+        public float ScrollSpeed { get; set; } = 0.5f;
 
-        public void Draw(Graphics g, int screenWidth, int screenHeight)
+        public void Draw(Graphics g, float cameraOffset, int screenWidth, int screenHeight)
         {
-            int count = screenWidth / Image.Width + 2;
-            for (int i = 0; i < count; i++)
-            {
-                g.DrawImage(Image, XOffset + i * Image.Width, 0, Image.Width, screenHeight);
-            }
+            if (brush == null) return;
+
+            float x = -(cameraOffset * ScrollSpeed) % image!.Width;
+            
+            brush.ResetTransform();
+            brush.TranslateTransform(x, 0);
+            g.FillRectangle(brush, 0, 0, screenWidth, screenHeight);
         }
     }
 }
