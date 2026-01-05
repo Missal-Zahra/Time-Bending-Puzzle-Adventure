@@ -43,7 +43,7 @@ namespace GameFrameWork
         private bool isMainMenu = true;
         private bool wasEnterPressed = false;
         
-        // Cache UI Assets to avoid per-frame allocations
+        // Cache UI Assets to avoid per frame allocations , means haar frame pay allocations different
         private Font uiFont = new Font("Segoe UI", 9, FontStyle.Bold);
         private Font scoreFont = new Font("Segoe UI", 18, FontStyle.Bold);
         private Font largeFont = new Font("Segoe UI", 48, FontStyle.Bold);
@@ -52,9 +52,7 @@ namespace GameFrameWork
         private SolidBrush fadeBrush = new SolidBrush(Color.Black);
         private SolidBrush gameOverBrush = new SolidBrush(Color.FromArgb(200, 20, 0, 0));
         private SolidBrush energyBrush = new SolidBrush(Color.FromArgb(180, 0, 180, 255));
-
-
-
+        
         private Rectangle exitButtonRect;
         private void InitializePlayer()
         {
