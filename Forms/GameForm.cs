@@ -42,7 +42,7 @@ namespace GameFrameWork
         private bool wasEscPressed = false;
         private bool isMainMenu = true;
         private bool wasEnterPressed = false;
-        
+
         // Cache UI Assets to avoid per frame allocations , means haar frame pay allocations different
         private Font uiFont = new Font("Segoe UI", 9, FontStyle.Bold);
         private Font scoreFont = new Font("Segoe UI", 18, FontStyle.Bold);
@@ -52,7 +52,7 @@ namespace GameFrameWork
         private SolidBrush fadeBrush = new SolidBrush(Color.Black);
         private SolidBrush gameOverBrush = new SolidBrush(Color.FromArgb(200, 20, 0, 0));
         private SolidBrush energyBrush = new SolidBrush(Color.FromArgb(180, 0, 180, 255));
-        
+
         private Rectangle exitButtonRect;
         private void InitializePlayer()
         {
@@ -158,12 +158,12 @@ namespace GameFrameWork
 
             levelNotificationText = "LEVEL " + currentLevel;
             levelNotificationTimer = 120; // ~2 seconds at 60fps
-            
+
             // TRANSITION RESET: Start every level with a fade-in from black
             fadeAlpha = 1f;
             isTransitioning = true;
             fadeOut = false;
-            
+
             // Re-initialize cached brushes for the current UI size if needed
             healthBrush?.Dispose();
             healthBrush = new LinearGradientBrush(new Rectangle(20, 22, 200, 14), Color.DarkRed, Color.LimeGreen, 0f);
@@ -214,14 +214,15 @@ namespace GameFrameWork
             game.AddObject(new Gem(1230, groundY - 720, true));
 
             game.AddObject(new Enemy { Position = new PointF(400, groundY - 180), Size = new SizeF(180, 180), Sprite = AssetManager.GetImage("enemy.png"), Movement = new HorizontalPatrol(350, 700, 2f) });
-            
+
             // TIME HUNTER (Immune Enemy)
-            var hunter = new Enemy { 
-                Position = new PointF(750, groundY - 400), 
-                Size = new SizeF(180, 180), 
-                Sprite = AssetManager.GetImage("enemy.png"), 
+            var hunter = new Enemy
+            {
+                Position = new PointF(750, groundY - 400),
+                Size = new SizeF(180, 180),
+                Sprite = AssetManager.GetImage("enemy.png"),
                 Movement = new JumpingMovement(groundY - 10, -11f, 70),
-                IsTimeImmune = true 
+                IsTimeImmune = true
             };
             if (hunter.Animation != null) hunter.Animation.IsImmune = true;
             game.AddObject(hunter);
@@ -253,14 +254,15 @@ namespace GameFrameWork
             game.AddObject(new Enemy { Position = new PointF(450, groundY - 150), Size = new SizeF(150, 150), Sprite = AssetManager.GetImage("enemy.png"), Movement = new HorizontalPatrol(350, 800, 2.5f) });
             game.AddObject(new Enemy { Position = new PointF(700, groundY - 400), Size = new SizeF(150, 150), Sprite = AssetManager.GetImage("enemy.png"), Movement = new VerticalPatrol(groundY - 600, groundY - 200, 2.2f) });
             game.AddObject(new Enemy { Position = new PointF(1500, groundY - 150), Size = new SizeF(160, 160), Sprite = AssetManager.GetImage("enemy.png"), Movement = new ChasingMovement(player, 2.0f) });
-            
+
             // TIME HUNTER (Immune Enemy)
-            var hunter3 = new Enemy { 
-                Position = new PointF(1000, groundY - 400), 
-                Size = new SizeF(140, 140), 
-                Sprite = AssetManager.GetImage("enemy.png"), 
+            var hunter3 = new Enemy
+            {
+                Position = new PointF(1000, groundY - 400),
+                Size = new SizeF(140, 140),
+                Sprite = AssetManager.GetImage("enemy.png"),
                 Movement = new ZigZagMovement(850, 1300, groundY - 600, groundY - 300, 2.5f, 2f),
-                IsTimeImmune = true 
+                IsTimeImmune = true
             };
             if (hunter3.Animation != null) hunter3.Animation.IsImmune = true;
             game.AddObject(hunter3);
@@ -330,8 +332,8 @@ namespace GameFrameWork
             {
                 if (Keyboard.IsKeyPressed(Key.Enter))
                 {
-                    currentLevel = 1; 
-                    CreateLevel(); 
+                    currentLevel = 1;
+                    CreateLevel();
                     isGameOver = false;
                     gameTimer.Start();
                 }
@@ -367,7 +369,7 @@ namespace GameFrameWork
             }
 
             HandlePlayerInput();
-            
+
             if (player.Animation != null && Math.Abs(player.Velocity.X) > 0.5f) // Threshold slightly higher for stability
             {
                 // Smooth Animation Scaling
@@ -383,14 +385,14 @@ namespace GameFrameWork
             }
 
             game.Update(new GameTime());
-            
+
             // OPTIMIZATION: Use the game's internal list directly to avoid .ToList() allocations
             var currentObjects = game.Objects;
             physics.Apply(currentObjects, collisions);
             // collisions.Check is now handled internally by physics.Apply for physics objects
             if (!GameFrameWork.Core.AbilitySettings.IsTimeStopped)
                 Particles.Update();
-            
+
             if (shakeAmount > 0.01f) shakeAmount *= 0.85f; // Faster decay for stability
             else shakeAmount = 0;
 
@@ -452,11 +454,11 @@ namespace GameFrameWork
                             isTransitioning = false; // Transition complete
                             return;
                         }
-                        
+
                         // Persistent Save
                         if (currentLevel > maxLevelReached) maxLevelReached = currentLevel;
                         GameDataManager.SaveData(player.Score, currentLevel, maxLevelReached, totalGems);
-                        
+
                         CreateLevel();
                     }
                 }
@@ -502,9 +504,9 @@ namespace GameFrameWork
 
         private void ToggleTimeStop()
         {
-            if (!GameFrameWork.Core.AbilitySettings.IsTimeStopped && GameFrameWork.Core.AbilitySettings.Energy < 25) return; 
+            if (!GameFrameWork.Core.AbilitySettings.IsTimeStopped && GameFrameWork.Core.AbilitySettings.Energy < 25) return;
             GameFrameWork.Core.AbilitySettings.IsTimeStopped = !GameFrameWork.Core.AbilitySettings.IsTimeStopped;
-            if (GameFrameWork.Core.AbilitySettings.IsTimeStopped) SoundManager.PlayJump(); 
+            if (GameFrameWork.Core.AbilitySettings.IsTimeStopped) SoundManager.PlayJump();
         }
 
         private bool wasJumpKeyPressed = false;
@@ -528,17 +530,17 @@ namespace GameFrameWork
             // Clamp horizontal speed
             if (vx > maxMoveSpeed) vx = maxMoveSpeed;
             if (vx < -maxMoveSpeed) vx = -maxMoveSpeed;
-            if (Math.Abs(vx) > 0.5f && player.IsOnGround) 
+            if (Math.Abs(vx) > 0.5f && player.IsOnGround)
             {
-                if (!isRunningSoundPlaying) 
+                if (!isRunningSoundPlaying)
                 {
                     SoundManager.PlayRun();
                     isRunningSoundPlaying = true;
                 }
             }
-            else 
+            else
             {
-                if (isRunningSoundPlaying) 
+                if (isRunningSoundPlaying)
                 {
                     SoundManager.StopRun();
                     isRunningSoundPlaying = false;
@@ -547,9 +549,9 @@ namespace GameFrameWork
             if (Math.Abs(vx) < 0.2f) vx = 0;
 
             bool isJumpPressed = Keyboard.IsKeyPressed(Key.UpArrow);
-            
+
             // 1. Jump Buffering
-            if (isJumpPressed && !wasJumpKeyPressed) 
+            if (isJumpPressed && !wasJumpKeyPressed)
                 player.JumpBufferCounter = 6; // Buffering for 6 frames (0.1s)
 
             // 2. Coyote Time Logic
@@ -564,21 +566,21 @@ namespace GameFrameWork
                     vy = -jumpForce;
                     player.IsOnGround = false;
                     if (player.CoyoteCounter <= 0) player.JumpsRemaining--; // Only use extra jump if coyote expired
-                    player.CoyoteCounter = 0; 
+                    player.CoyoteCounter = 0;
                     player.JumpBufferCounter = 0;
                     SoundManager.PlayJump();
                 }
             }
 
             // 4. Variable Jump Height (Mini-hop if released early)
-            if (!isJumpPressed && vy < -5f) 
+            if (!isJumpPressed && vy < -5f)
             {
                 vy *= 0.5f; // Apply upward drag if key is released
             }
 
             if (player.JumpBufferCounter > 0) player.JumpBufferCounter--;
             wasJumpKeyPressed = isJumpPressed;
-            
+
             player.Velocity = new PointF(vx, vy);
         }
 
@@ -591,7 +593,7 @@ namespace GameFrameWork
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            
+
             if (isMainMenu)
             {
                 DrawMainMenu(g);
@@ -644,7 +646,7 @@ namespace GameFrameWork
             foreach (var obj in game.Objects)
             {
                 var drawPos = camera.Apply(obj.Position);
-                
+
                 if (drawPos.X + obj.Size.Width < 0 || drawPos.X > this.ClientSize.Width ||
                     drawPos.Y + obj.Size.Height < 0 || drawPos.Y > this.ClientSize.Height)
                     continue;
@@ -669,11 +671,11 @@ namespace GameFrameWork
                 fadeBrush.Color = Color.FromArgb((int)(fadeAlpha * 255), Color.Black);
                 g.FillRectangle(fadeBrush, this.ClientRectangle);
             }
-            
+
             if (isGameOver)
             {
                 g.FillRectangle(gameOverBrush, this.ClientRectangle);
-                
+
                 StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
                 g.DrawString("GAME OVER", new Font("Segoe UI", 72, FontStyle.Bold), Brushes.White, this.ClientRectangle, sf);
                 Rectangle restartRect = this.ClientRectangle;
@@ -682,7 +684,7 @@ namespace GameFrameWork
             }
 
             Particles.Draw(g, camera);
-            
+
             g.ResetTransform();
 
             if (damageFlashAlpha > 0)
@@ -706,11 +708,11 @@ namespace GameFrameWork
             {
                 g.FillRectangle(new SolidBrush(Color.FromArgb(150, 0, 0, 0)), this.ClientRectangle);
                 StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString("PAUSED", new Font("Segoe UI", 48, FontStyle.Bold), Brushes.White, 
+                g.DrawString("PAUSED", new Font("Segoe UI", 48, FontStyle.Bold), Brushes.White,
                     new Rectangle(0, 0, Width, Height - 100), sf);
-                
-                g.DrawString("Press ESC to Resume\nPress R to Restart\nPress Q to Quit", 
-                    new Font("Segoe UI", 18, FontStyle.Bold), Brushes.LightGray, 
+
+                g.DrawString("Press ESC to Resume\nPress R to Restart\nPress Q to Quit",
+                    new Font("Segoe UI", 18, FontStyle.Bold), Brushes.LightGray,
                     new Rectangle(0, 100, Width, Height), sf);
             }
 
@@ -745,9 +747,9 @@ namespace GameFrameWork
         private void DrawVictoryScreen(Graphics g)
         {
             // Shifting Background Gradient
-            using (LinearGradientBrush lgb = new LinearGradientBrush(this.ClientRectangle, 
-                Color.FromArgb(50, 0, 20, 40), 
-                Color.FromArgb(150, 20, 0, 50), 
+            using (LinearGradientBrush lgb = new LinearGradientBrush(this.ClientRectangle,
+                Color.FromArgb(50, 0, 20, 40),
+                Color.FromArgb(150, 20, 0, 50),
                 victoryTimer * 50f))
             {
                 g.FillRectangle(lgb, this.ClientRectangle);
@@ -757,7 +759,7 @@ namespace GameFrameWork
 
             string title = "VICTORY!";
             float bounce = (float)Math.Abs(Math.Sin(victoryTimer)) * 20f;
-            
+
             // Draw Glowing Text (using multiple offsets)
             for (int i = 5; i > 0; i--)
             {
@@ -795,7 +797,7 @@ namespace GameFrameWork
         private void DrawMainMenu(Graphics g)
         {
             g.Clear(Color.FromArgb(20, 20, 30)); // Deep dark blue background
-            
+
             // Draw a subtle moving gradient background or overlay if we have assets
             if (background != null)
                 g.DrawImage(background, new Rectangle(0, 0, Width, Height));
@@ -804,7 +806,7 @@ namespace GameFrameWork
                 g.FillRectangle(overlay, 0, 0, Width, Height);
 
             StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            
+
             // Title
             using (Font titleFont = new Font("Segoe UI", 72, FontStyle.Bold))
             {
@@ -837,7 +839,7 @@ namespace GameFrameWork
         private void DrawTutorialHints(Graphics g)
         {
             if (currentLevel != 1) return;
-            
+
             StringFormat sf = new StringFormat { Alignment = StringAlignment.Center };
             using (Font hintFont = new Font("Segoe UI", 14, FontStyle.Italic | FontStyle.Bold))
             {
@@ -867,7 +869,7 @@ namespace GameFrameWork
             g.FillRectangle(Brushes.DimGray, 20, 57, 200, 10);
             float energyPct = GameFrameWork.Core.AbilitySettings.Energy / GameFrameWork.Core.AbilitySettings.MaxEnergy;
             g.FillRectangle(energyBrush, 20, 57, 200 * energyPct, 10);
-            
+
             if (!GameFrameWork.Core.AbilitySettings.IsTimeStopped && GameFrameWork.Core.AbilitySettings.Energy < 30)
                 g.DrawString("RECHARGING...", uiFont, Brushes.Red, 20, 68);
             else
