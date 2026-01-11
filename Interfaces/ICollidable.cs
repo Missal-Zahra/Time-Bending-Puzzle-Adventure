@@ -11,5 +11,5 @@ namespace GameFrameWork
         PointF Position { get; }
         bool IsRigidBody { get; }
     }
-
+    
 }
