@@ -157,7 +157,7 @@ namespace GameFrameWork
             btnSettings.Location = new Point(50, 150);
             btnExit.Location = new Point(50, 250);
 
-            // --- Settings Panel ---
+            // --- Settings Panel --- 
             settingsPanel = new Panel();
             settingsPanel.Size = new Size(500, 600);
             settingsPanel.BackColor = Color.FromArgb(240, 40, 40, 50); // High opacity for readability
